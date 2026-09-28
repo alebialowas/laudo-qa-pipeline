@@ -1,0 +1,40 @@
+{
+  "id": "001-laudo-text-qa",
+  "title": "Laudo text QA pipeline (Jev gate + aggregate + OpenRouter suggest)",
+  "status": "specified",
+  "branch": "001-laudo-text-qa",
+  "created": "2026-09-28",
+  "specified_date": "2026-09-28",
+  "domain_package": "v0",
+  "domain_source": "Laudo QA Pipeline bot (locked Input)",
+  "language": "pt-BR",
+  "jev_model": "jev-1.13.0",
+  "jev_endpoint": "POST /v1/systemone",
+  "jev_docs": "docs.typesafe.ai",
+  "aggregation_labels": ["certo", "revisao", "errado"],
+  "thresholds": "TBD_calib",
+  "openrouter_branch": "errado|revisao_only",
+  "target_repo": "alebialowas/laudo-qa-pipeline",
+  "blockers": [
+    "github_private_repo_not_created",
+    "thresholds_TBD_calib_pending_pt_labeled_calibration",
+    "openrouter_local_api_doc_not_yet_available",
+    "no_live_typesafe_or_openrouter_calls_in_specify"
+  ],
+  "questions": [
+    "Q_STRUCT",
+    "Q_CONTRA",
+    "Q_LAT",
+    "Q_RESID",
+    "Q_GRAM",
+    "Q_AMB",
+    "Q_ACTION"
+  ],
+  "entities": [
+    "ReportInput",
+    "JevQuestionResult",
+    "AggregateLabel",
+    "CorrectionSuggestion",
+    "CalibrationLog"
+  ]
+}
