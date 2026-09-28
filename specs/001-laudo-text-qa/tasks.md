@@ -40,10 +40,10 @@ pyproject.toml
 
 **Purpose**: Initialize Python package layout and tooling — no story logic yet.
 
-- [ ] T001 Create directory layout `src/laudo_qa/`, `src/laudo_qa/jev/`, `src/laudo_qa/openrouter/`, `tests/unit/`, `tests/contract/`, `tests/integration/`, `tests/fixtures/reports/`, `tests/fixtures/jev_responses/`, `data/` (gitignored) with package `__init__.py` markers under `src/laudo_qa/`
-- [ ] T002 [P] Initialize Python 3.11+ project in `./pyproject.toml` with package `laudo_qa`, deps Pydantic v2, httpx, typer (CLI), optional extras `api` (fastapi, uvicorn) and `dev` (pytest, pytest-asyncio, ruff)
-- [ ] T003 [P] Create `./.env.example` at repo root documenting `TYPESAFE_API_KEY`, `OPENROUTER_API_KEY`, and `ALLOW_UNCALIBRATED=false` — no real secrets
-- [ ] T004 [P] Add minimal `./README.md` pointing to `specs/001-laudo-text-qa/quickstart.md` and stating text-only / no PHI / no live calls until authorized
+- [x] T001 Create directory layout `src/laudo_qa/`, `src/laudo_qa/jev/`, `src/laudo_qa/openrouter/`, `tests/unit/`, `tests/contract/`, `tests/integration/`, `tests/fixtures/reports/`, `tests/fixtures/jev_responses/`, `data/` (gitignored) with package `__init__.py` markers under `src/laudo_qa/`
+- [x] T002 [P] Initialize Python 3.11+ project in `./pyproject.toml` with package `laudo_qa`, deps Pydantic v2, httpx, typer (CLI), optional extras `api` (fastapi, uvicorn) and `dev` (pytest, pytest-asyncio, ruff)
+- [x] T003 [P] Create `./.env.example` at repo root documenting `TYPESAFE_API_KEY`, `OPENROUTER_API_KEY`, and `ALLOW_UNCALIBRATED=false` — no real secrets
+- [x] T004 [P] Add minimal `./README.md` pointing to `specs/001-laudo-text-qa/quickstart.md` and stating text-only / no PHI / no live calls until authorized
 
 ---
 
@@ -53,11 +53,11 @@ pyproject.toml
 
 **⚠️ CRITICAL**: No user story work until this phase is complete
 
-- [ ] T005 Implement `CalibrationConfig` in `src/laudo_qa/config.py` with nullable `limiar_noul`, `limiar_gram`, `confidence_floor`, `noul_uncertainty_halfwidth` (all default `None` / TBD_calib), `allow_uncalibrated: bool = False`, and `assert_ready_for_production()` that raises if thresholds unset and not allow_uncalibrated
-- [ ] T006 [P] Define Pydantic v2 models in `src/laudo_qa/models.py`: `ReportInput` (optional `id`, optional `modality`, required non-empty `findings`/`impression`, `language` must be `pt-BR`), `JevQuestionResult`, `AggregateResult` (`label` enum `certo|revisao|errado`, `keys_fired`, `scores`, `reasons`, `config_fingerprint`), `CorrectionSuggestion` (`issues[{key,quote,fix}]`, optional rewrites, `clinically_signed=False`, `clinically_released=False`, optional `adapter_error`), `CalibrationLog`
-- [ ] T007 [P] Implement input validation helpers in `src/laudo_qa/models.py` (or `src/laudo_qa/validate.py`): reject empty findings/impression; reject/ignore image or diagnosis-from-image fields; unsupported language ≠ `pt-BR`
-- [ ] T008 Implement Jev state builder in `src/laudo_qa/jev/state.py`: concatenate `Achados` + `Impressão` and append `Modalidade` only when modality present
-- [ ] T009 [P] Add `src/laudo_qa/jev/__init__.py` and `src/laudo_qa/openrouter/__init__.py` package markers with public re-exports stubs
+- [x] T005 Implement `CalibrationConfig` in `src/laudo_qa/config.py` with nullable `limiar_noul`, `limiar_gram`, `confidence_floor`, `noul_uncertainty_halfwidth` (all default `None` / TBD_calib), `allow_uncalibrated: bool = False`, and `assert_ready_for_production()` that raises if thresholds unset and not allow_uncalibrated
+- [x] T006 [P] Define Pydantic v2 models in `src/laudo_qa/models.py`: `ReportInput` (optional `id`, optional `modality`, required non-empty `findings`/`impression`, `language` must be `pt-BR`), `JevQuestionResult`, `AggregateResult` (`label` enum `certo|revisao|errado`, `keys_fired`, `scores`, `reasons`, `config_fingerprint`), `CorrectionSuggestion` (`issues[{key,quote,fix}]`, optional rewrites, `clinically_signed=False`, `clinically_released=False`, optional `adapter_error`), `CalibrationLog`
+- [x] T007 [P] Implement input validation helpers in `src/laudo_qa/models.py` (or `src/laudo_qa/validate.py`): reject empty findings/impression; reject/ignore image or diagnosis-from-image fields; unsupported language ≠ `pt-BR`
+- [x] T008 Implement Jev state builder in `src/laudo_qa/jev/state.py`: concatenate `Achados` + `Impressão` and append `Modalidade` only when modality present
+- [x] T009 [P] Add `src/laudo_qa/jev/__init__.py` and `src/laudo_qa/openrouter/__init__.py` package markers with public re-exports stubs
 
 **Checkpoint**: Foundation ready — models/config/state exist; user stories can begin
 
@@ -73,18 +73,18 @@ pyproject.toml
 
 > Write these tests FIRST; ensure they FAIL before implementation.
 
-- [ ] T010 [P] [US1] Unit tests for aggregation determinism and rule matrix in `tests/unit/test_aggregation.py`: identical vectors+config → identical label/reasons/keys_fired; cover errado (noul≥limiar, gram≤limiar, action=corrigir), revisao (struct≠completo, action=revisar, low confidence on each critical key, noul mid-band uncertainty), certo happy path; assert `Q_STRUCT` low confidence + choice `completo` alone does **not** force revisao
-- [ ] T011 [P] [US1] Contract test that built SystemOne request matches `specs/001-laudo-text-qa/contracts/jev-systemone.md` (model `jev-1.13.0`, seven keys, types choice/noul/score only) in `tests/contract/test_jev_request_schema.py`
-- [ ] T012 [P] [US1] Add synthetic fixtures `tests/fixtures/reports/synthetic_ok.json` and mocked answers `tests/fixtures/jev_responses/seven_answers_certo.json` (+ at least one errado and one revisao vector) — synthetic pt-BR only
+- [x] T010 [P] [US1] Unit tests for aggregation determinism and rule matrix in `tests/unit/test_aggregation.py`: identical vectors+config → identical label/reasons/keys_fired; cover errado (noul≥limiar, gram≤limiar, action=corrigir), revisao (struct≠completo, action=revisar, low confidence on each critical key, noul mid-band uncertainty), certo happy path; assert `Q_STRUCT` low confidence + choice `completo` alone does **not** force revisao
+- [x] T011 [P] [US1] Contract test that built SystemOne request matches `specs/001-laudo-text-qa/contracts/jev-systemone.md` (model `jev-1.13.0`, seven keys, types choice/noul/score only) in `tests/contract/test_jev_request_schema.py`
+- [x] T012 [P] [US1] Add synthetic fixtures `tests/fixtures/reports/synthetic_ok.json` and mocked answers `tests/fixtures/jev_responses/seven_answers_certo.json` (+ at least one errado and one revisao vector) — synthetic pt-BR only
 
 ### Implementation for User Story 1
 
-- [ ] T013 [P] [US1] Implement seven question builders in `src/laudo_qa/jev/questions.py` (`Q_STRUCT` choice completo|parcial|ausente; Noul CONTRA/LAT/RESID/AMB; `Q_GRAM` score 5 criteria; `Q_ACTION` aceitar|revisar|corrigir) per contracts/jev-systemone.md
-- [ ] T014 [US1] Implement TypeSafe client in `src/laudo_qa/jev/client.py`: `POST /v1/systemone` with documented fields only; Bearer `TYPESAFE_API_KEY`; map answers to `JevQuestionResult` including `domain_gram = score + 1` for Q_GRAM; injectable transport for mocks; surface HTTP/timeout errors without inventing scores
-- [ ] T015 [US1] Implement pure aggregation in `src/laudo_qa/aggregation.py` per `specs/001-laudo-text-qa/contracts/aggregation.md`: errado predicates then revisao predicates then certo; confidence-critical set exactly `{Q_CONTRA,Q_LAT,Q_RESID,Q_AMB,Q_GRAM,Q_ACTION}`; Choice/Score use `confidence < confidence_floor`; Noul critical keys use `abs(noul-0.5) ≤ noul_uncertainty_halfwidth`; `Q_STRUCT` only via `≠completo`; stable-sorted `keys_fired`/`reasons`; refuse unset thresholds unless `allow_uncalibrated`
-- [ ] T016 [US1] Implement pipeline orchestrator (validate → state → Jev → aggregate; correction stub no-op) in `src/laudo_qa/pipeline.py` returning AggregateResult + raw scores; fail-closed on transport errors; schema-incomplete → revisao or error per research R3
-- [ ] T017 [US1] Add CLI entry `src/laudo_qa/cli.py` with `run --fixture … --mock-jev` path using fixtures (no live calls)
-- [ ] T018 [US1] Integration test mocked pipeline end-to-end in `tests/integration/test_pipeline_mocked.py` asserting seven keys present, label in enum, no invented answers
+- [x] T013 [P] [US1] Implement seven question builders in `src/laudo_qa/jev/questions.py` (`Q_STRUCT` choice completo|parcial|ausente; Noul CONTRA/LAT/RESID/AMB; `Q_GRAM` score 5 criteria; `Q_ACTION` aceitar|revisar|corrigir) per contracts/jev-systemone.md
+- [x] T014 [US1] Implement TypeSafe client in `src/laudo_qa/jev/client.py`: `POST /v1/systemone` with documented fields only; Bearer `TYPESAFE_API_KEY`; map answers to `JevQuestionResult` including `domain_gram = score + 1` for Q_GRAM; injectable transport for mocks; surface HTTP/timeout errors without inventing scores
+- [x] T015 [US1] Implement pure aggregation in `src/laudo_qa/aggregation.py` per `specs/001-laudo-text-qa/contracts/aggregation.md`: errado predicates then revisao predicates then certo; confidence-critical set exactly `{Q_CONTRA,Q_LAT,Q_RESID,Q_AMB,Q_GRAM,Q_ACTION}`; Choice/Score use `confidence < confidence_floor`; Noul critical keys use `abs(noul-0.5) ≤ noul_uncertainty_halfwidth`; `Q_STRUCT` only via `≠completo`; stable-sorted `keys_fired`/`reasons`; refuse unset thresholds unless `allow_uncalibrated`
+- [x] T016 [US1] Implement pipeline orchestrator (validate → state → Jev → aggregate; correction stub no-op) in `src/laudo_qa/pipeline.py` returning AggregateResult + raw scores; fail-closed on transport errors; schema-incomplete → revisao or error per research R3
+- [x] T017 [US1] Add CLI entry `src/laudo_qa/cli.py` with `run --fixture … --mock-jev` path using fixtures (no live calls)
+- [x] T018 [US1] Integration test mocked pipeline end-to-end in `tests/integration/test_pipeline_mocked.py` asserting seven keys present, label in enum, no invented answers
 
 **Checkpoint**: US1 MVP — mocked Jev gate + deterministic aggregation with critical-keys lock
 

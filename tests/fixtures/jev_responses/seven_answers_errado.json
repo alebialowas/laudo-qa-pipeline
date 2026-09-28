@@ -1,0 +1,29 @@
+{
+  "model": "jev-1.13.0",
+  "answers": {
+    "Q_STRUCT": {
+      "type": "choice",
+      "choice": "completo",
+      "probabilities": {"completo": 0.7, "parcial": 0.2, "ausente": 0.1},
+      "confidence": 0.75
+    },
+    "Q_CONTRA": {"type": "noul", "noul": 0.85},
+    "Q_LAT": {"type": "noul", "noul": 0.1},
+    "Q_RESID": {"type": "noul", "noul": 0.05},
+    "Q_GRAM": {
+      "type": "score",
+      "score": 3.0,
+      "legend": {"0": "Grave", "1": "Ruim", "2": "Aceitável", "3": "Bom", "4": "Limpo"},
+      "probabilities": {"0": 0.0, "1": 0.1, "2": 0.2, "3": 0.5, "4": 0.2},
+      "confidence": 0.7
+    },
+    "Q_AMB": {"type": "noul", "noul": 0.12},
+    "Q_ACTION": {
+      "type": "choice",
+      "choice": "aceitar",
+      "probabilities": {"aceitar": 0.6, "revisar": 0.3, "corrigir": 0.1},
+      "confidence": 0.7
+    }
+  },
+  "usage": {"input_tokens": 100, "output_tokens": 35}
+}
