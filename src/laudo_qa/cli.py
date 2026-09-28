@@ -10,7 +10,8 @@ import typer
 
 from laudo_qa.config import CalibrationConfig
 from laudo_qa.jev.client import JevClient, MockJevTransport
-from laudo_qa.openrouter.adapter import MockCorrectionAdapter
+from laudo_qa.openrouter.adapter import LiveOpenRouterAdapter, MockCorrectionAdapter
+from laudo_qa.settings import openrouter_model
 from laudo_qa.pipeline import PipelineError, run_pipeline
 
 app = typer.Typer(name="laudo-qa", help="Laudo text QA pipeline (mocked-friendly)", no_args_is_help=True)
@@ -42,6 +43,11 @@ def run_cmd(
         "--mock-openrouter",
         help="Use MockCorrectionAdapter (no live OpenRouter / no API key)",
     ),
+    openrouter_model_opt: Optional[str] = typer.Option(
+        None,
+        "--openrouter-model",
+        help="OpenRouter model id (default: env OPENROUTER_MODEL or openai/gpt-4o-mini)",
+    ),
     limiar_noul: Optional[float] = typer.Option(None, help="Test double limiar_noul"),
     limiar_gram: Optional[float] = typer.Option(None, help="Test double limiar_gram"),
     confidence_floor: Optional[float] = typer.Option(None, help="Test double confidence_floor"),
@@ -60,7 +66,9 @@ def run_cmd(
     if enable_correction and not mock_openrouter:
         typer.echo(
             "ERROR: live OpenRouter calls blocked until authorized. "
-            "Use --mock-openrouter with --enable-correction.",
+            "Use --mock-openrouter with --enable-correction. "
+            f"Configured model={openrouter_model(openrouter_model_opt)!r} "
+            "(set OPENROUTER_API_KEY + OPENROUTER_MODEL as Codespaces secrets).",
             err=True,
         )
         raise typer.Exit(code=2)
@@ -83,7 +91,14 @@ def run_cmd(
     )
 
     client = JevClient(MockJevTransport(path=resp_path))
-    adapter = MockCorrectionAdapter() if (enable_correction and mock_openrouter) else None
+    model_id = openrouter_model(openrouter_model_opt)
+    adapter = None
+    if enable_correction:
+        if mock_openrouter:
+            adapter = MockCorrectionAdapter(model_id=model_id)
+        else:
+            # Live path still blocked inside LiveOpenRouterAdapter until authorized
+            adapter = LiveOpenRouterAdapter(model=model_id)
     try:
         result = run_pipeline(
             report_data,
@@ -103,6 +118,7 @@ def run_cmd(
         "scores": result.aggregate.scores,
         "config_fingerprint": result.aggregate.config_fingerprint,
         "model_ids": result.model_ids,
+        "openrouter_model": model_id,
     }
     if result.suggestion is not None:
         out["suggestion"] = result.suggestion.model_dump()

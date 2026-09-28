@@ -25,11 +25,40 @@ laudo-qa run --fixture tests/fixtures/reports/synthetic_ok.json --mock-jev
 
 ## Codespaces
 
-Open this repo in GitHub Codespaces (devcontainer installs `.[dev]` on create):
+Open: https://codespaces.new/alebialowas/laudo-qa-pipeline?ref=001-laudo-text-qa
+
+### Secrets (API key + model)
+
+In the GitHub UI: **Settings → Secrets and variables → Codespaces** (user or this private repo), create:
+
+| Name | Purpose |
+|---|---|
+| `OPENROUTER_API_KEY` | OpenRouter API key (never commit) |
+| `OPENROUTER_MODEL` | Model id, e.g. `openai/gpt-4o-mini`, `anthropic/claude-3.5-sonnet` |
+| `TYPESAFE_API_KEY` | Optional; only when live Jev is authorized |
+
+Rebuild/reopen the Codespace after adding secrets so they appear as env vars.
+
+Or locally / inside Codespace:
+
+```bash
+export OPENROUTER_API_KEY=sk-or-...
+export OPENROUTER_MODEL=openai/gpt-4o-mini
+```
+
+Choose model per run:
+
+```bash
+laudo-qa run --fixture tests/fixtures/reports/synthetic_ok.json --mock-jev \
+  --enable-correction --mock-openrouter --openrouter-model anthropic/claude-3.5-sonnet
+```
+
+Default mock path (no keys):
 
 ```bash
 pytest -q
 laudo-qa run --fixture tests/fixtures/reports/synthetic_ok.json --mock-jev
 ```
 
-Mocks only — no TypeSafe/OpenRouter keys needed for the MVP path. Synthetic fixtures only.
+Synthetic fixtures only — no real PHI.
+

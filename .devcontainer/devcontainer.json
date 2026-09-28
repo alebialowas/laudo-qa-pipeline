@@ -3,6 +3,14 @@
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "features": {},
   "postCreateCommand": "python -m pip install --upgrade pip && pip install -e \".[dev]\"",
+  "containerEnv": {
+    "OPENROUTER_MODEL": "openai/gpt-4o-mini"
+  },
+  "remoteEnv": {
+    "OPENROUTER_API_KEY": "${localEnv:OPENROUTER_API_KEY}",
+    "OPENROUTER_MODEL": "${localEnv:OPENROUTER_MODEL}",
+    "TYPESAFE_API_KEY": "${localEnv:TYPESAFE_API_KEY}"
+  },
   "customizations": {
     "vscode": {
       "extensions": [

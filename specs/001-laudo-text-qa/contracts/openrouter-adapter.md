@@ -1,7 +1,7 @@
 # Contract: OpenRouter correction adapter (opaque)
 
 **Feature**: 001-laudo-text-qa  
-**Env**: `OPENROUTER_API_KEY`  
+**Env**: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (default `openai/gpt-4o-mini`; CLI `--openrouter-model`)  
 **Rule**: No invented OpenRouter HTTP JSON fields. This contract defines the **application Protocol** and suggestion DTO only. Vendor wire format is adapter-private until a documented source is added to research.md.
 
 ## When it runs
@@ -32,6 +32,7 @@ class CorrectionAdapter(Protocol):
 Implementation MUST:
 
 - Read API key from env `OPENROUTER_API_KEY` (not from git).
+- Read model id from env `OPENROUTER_MODEL` or constructor/CLI override (Codespaces secret or containerEnv).
 - Use system prompt role: Portuguese laudo **text** editor — fix inconsistency/grammar only; cite quotes; do not invent findings/diagnoses; do not sign/release.
 - Pass user payload: laudo text + `keys_fired` + `scores` + `label`.
 - Map vendor response conservatively into `CorrectionSuggestion`.

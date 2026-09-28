@@ -231,12 +231,21 @@ class LiveOpenRouterAdapter:
     """
     Placeholder live adapter — intentionally not callable until authorized.
 
-    Reads OPENROUTER_API_KEY from env; does not invent vendor HTTP field names.
+    Reads OPENROUTER_API_KEY and OPENROUTER_MODEL from env (Codespaces secrets / .env).
+    Model can also be passed explicitly (CLI --openrouter-model).
     Raises NotImplementedError so callers never accidentally hit a live network.
     """
 
-    def __init__(self, api_key: str | None = None) -> None:
-        self.api_key = api_key if api_key is not None else os.environ.get("OPENROUTER_API_KEY")
+    def __init__(
+        self,
+        api_key: str | None = None,
+        *,
+        model: str | None = None,
+    ) -> None:
+        from laudo_qa.settings import openrouter_api_key, openrouter_model
+
+        self.api_key = api_key if api_key is not None else openrouter_api_key()
+        self.model = openrouter_model(model)
 
     def suggest(
         self,
@@ -249,6 +258,8 @@ class LiveOpenRouterAdapter:
         if not self.api_key:
             return suggestion_failure("OPENROUTER_API_KEY not set")
         # Opaque: no invented vendor wire fields in-repo (research R4).
+        # model is reserved for the future live HTTP call: self.model
         raise NotImplementedError(
             "Live OpenRouter calls blocked until authorized; use MockCorrectionAdapter"
+            f" (configured model={self.model!r})"
         )
