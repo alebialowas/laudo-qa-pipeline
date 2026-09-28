@@ -1,4 +1,4 @@
-"""Orchestrate validate → Jev → aggregate (correction stub no-op for MVP US1)."""
+"""Orchestrate validate → Jev → aggregate → optional OpenRouter correction (US2)."""
 
 from __future__ import annotations
 
@@ -9,12 +9,20 @@ from laudo_qa.aggregation import aggregate
 from laudo_qa.config import CalibrationConfig
 from laudo_qa.jev.client import JevClient, TransportError
 from laudo_qa.models import (
+    AggregateLabel,
     AggregateResult,
     CorrectionSuggestion,
     JevQuestionResult,
     ReportInput,
     validate_report_input,
 )
+from laudo_qa.openrouter.adapter import (
+    CorrectionAdapter,
+    force_unsigned,
+    suggestion_failure,
+)
+
+_CORRIGIVEL = frozenset({AggregateLabel.ERRADO, AggregateLabel.REVISAO})
 
 
 @dataclass
@@ -37,13 +45,15 @@ def run_pipeline(
     config: CalibrationConfig,
     *,
     enable_correction: bool = False,
+    correction_adapter: CorrectionAdapter | None = None,
 ) -> PipelineResult:
     """
-    Validate → state/Jev → aggregate.
-    Correction branch is stubbed (no-op) for US1 MVP; enable_correction ignored.
-    Transport errors fail closed — no invented scores.
+    Validate → state/Jev → aggregate → optional correction branch.
+
+    Correction runs only when enable_correction and label ∈ {errado, revisao}.
+    Never on certo. Adapter errors keep aggregate intact with suggestion.adapter_error.
+    Clinical signature flags always false.
     """
-    del enable_correction  # US2 wires this; US1 stub
     try:
         validated = validate_report_input(report)
     except Exception as exc:
@@ -64,11 +74,48 @@ def run_pipeline(
         mid = raw.get("model")
         model_id = mid if isinstance(mid, str) else None
 
+    suggestion: CorrectionSuggestion | None = None
+    openrouter_id: str | None = None
+
+    if enable_correction and agg.label in _CORRIGIVEL:
+        suggestion, openrouter_id = _run_correction(
+            validated,
+            agg,
+            correction_adapter,
+        )
+    # certo or correction disabled → suggestion stays None (adapter never called)
+
     return PipelineResult(
         aggregate=agg,
         results=results,
         raw_response=raw,
-        suggestion=None,  # correction stub no-op for US1
-        model_ids={"jev": model_id or "jev-1.13.0", "openrouter": None},
+        suggestion=suggestion,
+        model_ids={"jev": model_id or "jev-1.13.0", "openrouter": openrouter_id},
         report=validated,
     )
+
+
+def _run_correction(
+    report: ReportInput,
+    agg: AggregateResult,
+    adapter: CorrectionAdapter | None,
+) -> tuple[CorrectionSuggestion, str | None]:
+    if adapter is None:
+        return suggestion_failure("no correction adapter configured"), None
+
+    label = agg.label.value  # "errado" | "revisao"
+    assert label in ("errado", "revisao")
+
+    model_id: str | None = getattr(adapter, "model_id", None)
+    try:
+        raw_suggestion = adapter.suggest(
+            report,
+            label=label,  # type: ignore[arg-type]
+            keys_fired=list(agg.keys_fired),
+            scores=dict(agg.scores),
+        )
+    except Exception as exc:
+        # timeout / HTTP / unexpected — keep aggregate; never raise clinical signature
+        return suggestion_failure(str(exc)), model_id
+
+    return force_unsigned(raw_suggestion), model_id

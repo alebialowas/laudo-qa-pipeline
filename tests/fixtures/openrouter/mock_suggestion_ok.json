@@ -1,0 +1,14 @@
+{
+  "issues": [
+    {
+      "key": "Q_CONTRA",
+      "quote": "Campos pulmonares limpos bilateralmente",
+      "fix": "Revisar consistência do trecho (sugestão assistiva)."
+    }
+  ],
+  "rewritten_findings": null,
+  "rewritten_impression": null,
+  "clinically_signed": false,
+  "clinically_released": false,
+  "adapter_error": null
+}

@@ -98,13 +98,13 @@ pyproject.toml
 
 ### Tests for User Story 2
 
-- [ ] T019 [P] [US2] Unit/integration tests in `tests/integration/test_pipeline_mocked.py` (or `tests/unit/test_openrouter_branch.py`): adapter invoked only for errado|revisao; skipped for certo; `clinically_signed`/`clinically_released` always false; missing quote → adapter/prompt failure path
+- [x] T019 [P] [US2] Unit/integration tests in `tests/integration/test_pipeline_mocked.py` (or `tests/unit/test_openrouter_branch.py`): adapter invoked only for errado|revisao; skipped for certo; `clinically_signed`/`clinically_released` always false; missing quote → adapter/prompt failure path
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Define `CorrectionAdapter` Protocol and `CorrectionSuggestion` mapping helpers in `src/laudo_qa/openrouter/adapter.py` per `specs/001-laudo-text-qa/contracts/openrouter-adapter.md` (env `OPENROUTER_API_KEY`; opaque vendor payload — do not invent HTTP field names in public API)
-- [ ] T021 [US2] Implement prompt skeleton (system: PT laudo text editor; cite quotes; no invented findings/diagnosis; never sign/release) and mock adapter for tests in `src/laudo_qa/openrouter/adapter.py` / `tests/fixtures/`
-- [ ] T022 [US2] Wire correction branch into `src/laudo_qa/pipeline.py`: call adapter only when label ∈ {errado, revisao} and enabled; on adapter timeout/error keep aggregate label + keys_fired with `suggestion.adapter_error`; never set clinical signature flags
+- [x] T020 [P] [US2] Define `CorrectionAdapter` Protocol and `CorrectionSuggestion` mapping helpers in `src/laudo_qa/openrouter/adapter.py` per `specs/001-laudo-text-qa/contracts/openrouter-adapter.md` (env `OPENROUTER_API_KEY`; opaque vendor payload — do not invent HTTP field names in public API)
+- [x] T021 [US2] Implement prompt skeleton (system: PT laudo text editor; cite quotes; no invented findings/diagnosis; never sign/release) and mock adapter for tests in `src/laudo_qa/openrouter/adapter.py` / `tests/fixtures/`
+- [x] T022 [US2] Wire correction branch into `src/laudo_qa/pipeline.py`: call adapter only when label ∈ {errado, revisao} and enabled; on adapter timeout/error keep aggregate label + keys_fired with `suggestion.adapter_error`; never set clinical signature flags
 
 **Checkpoint**: US1 + US2 — gate + gated correction suggest
 

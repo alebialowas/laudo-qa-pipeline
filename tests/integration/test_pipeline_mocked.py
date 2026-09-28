@@ -1,4 +1,4 @@
-"""End-to-end mocked pipeline (US1) — no live TypeSafe."""
+"""End-to-end mocked pipeline (US1+US2) — no live TypeSafe/OpenRouter."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from laudo_qa.config import CalibrationConfig
 from laudo_qa.jev.client import JevClient, MockJevTransport, map_answer
 from laudo_qa.jev.questions import QUESTION_KEYS
 from laudo_qa.models import AggregateLabel, ReportInput
+from laudo_qa.openrouter.adapter import MockCorrectionAdapter
 from laudo_qa.pipeline import PipelineError, run_pipeline
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -103,3 +104,130 @@ def test_synthetic_fixture_is_pt_br():
     data = json.loads((FIXTURES / "reports" / "synthetic_ok.json").read_text(encoding="utf-8"))
     assert data["language"] == "pt-BR"
     assert "findings" in data and "impression" in data
+
+
+# --- US2 OpenRouter branch (mock adapter only) ---
+
+
+def test_openrouter_branch_skipped_on_certo(synthetic_ok: ReportInput, calib: CalibrationConfig):
+    adapter = MockCorrectionAdapter(mode="ok")
+    path = FIXTURES / "jev_responses" / "seven_answers_certo.json"
+    client = JevClient(MockJevTransport(path=path))
+    result = run_pipeline(
+        synthetic_ok,
+        client,
+        calib,
+        enable_correction=True,
+        correction_adapter=adapter,
+    )
+    assert result.aggregate.label == AggregateLabel.CERTO
+    assert result.suggestion is None
+    assert adapter.calls == []  # never invoked on certo
+    assert result.model_ids["openrouter"] is None
+
+
+def test_openrouter_branch_fires_on_errado(synthetic_ok: ReportInput, calib: CalibrationConfig):
+    adapter = MockCorrectionAdapter(mode="ok")
+    path = FIXTURES / "jev_responses" / "seven_answers_errado.json"
+    client = JevClient(MockJevTransport(path=path))
+    result = run_pipeline(
+        synthetic_ok,
+        client,
+        calib,
+        enable_correction=True,
+        correction_adapter=adapter,
+    )
+    assert result.aggregate.label == AggregateLabel.ERRADO
+    assert result.suggestion is not None
+    assert len(adapter.calls) == 1
+    assert adapter.calls[0]["label"] == "errado"
+    assert result.suggestion.clinically_signed is False
+    assert result.suggestion.clinically_released is False
+    assert result.suggestion.adapter_error is None
+    assert result.suggestion.issues
+    for issue in result.suggestion.issues:
+        assert issue.quote
+        assert issue.quote in synthetic_ok.findings or issue.quote in synthetic_ok.impression
+    assert result.model_ids["openrouter"] == "mock-openrouter"
+    # Aggregate preserved
+    assert "noul_ge_limiar:Q_CONTRA" in result.aggregate.reasons
+
+
+def test_openrouter_branch_fires_on_revisao(synthetic_ok: ReportInput, calib: CalibrationConfig):
+    adapter = MockCorrectionAdapter(mode="ok")
+    path = FIXTURES / "jev_responses" / "seven_answers_revisao.json"
+    client = JevClient(MockJevTransport(path=path))
+    result = run_pipeline(
+        synthetic_ok,
+        client,
+        calib,
+        enable_correction=True,
+        correction_adapter=adapter,
+    )
+    assert result.aggregate.label == AggregateLabel.REVISAO
+    assert result.suggestion is not None
+    assert len(adapter.calls) == 1
+    assert adapter.calls[0]["label"] == "revisao"
+    assert result.suggestion.clinically_signed is False
+    assert result.suggestion.clinically_released is False
+
+
+def test_openrouter_disabled_skips_adapter_on_errado(
+    synthetic_ok: ReportInput, calib: CalibrationConfig
+):
+    adapter = MockCorrectionAdapter(mode="ok")
+    path = FIXTURES / "jev_responses" / "seven_answers_errado.json"
+    client = JevClient(MockJevTransport(path=path))
+    result = run_pipeline(
+        synthetic_ok,
+        client,
+        calib,
+        enable_correction=False,
+        correction_adapter=adapter,
+    )
+    assert result.aggregate.label == AggregateLabel.ERRADO
+    assert result.suggestion is None
+    assert adapter.calls == []
+
+
+def test_openrouter_adapter_error_keeps_aggregate(
+    synthetic_ok: ReportInput, calib: CalibrationConfig
+):
+    adapter = MockCorrectionAdapter(mode="raise_error", error_message="mock timeout")
+    path = FIXTURES / "jev_responses" / "seven_answers_errado.json"
+    client = JevClient(MockJevTransport(path=path))
+    result = run_pipeline(
+        synthetic_ok,
+        client,
+        calib,
+        enable_correction=True,
+        correction_adapter=adapter,
+    )
+    assert result.aggregate.label == AggregateLabel.ERRADO
+    assert result.suggestion is not None
+    assert result.suggestion.adapter_error == "mock timeout"
+    assert result.suggestion.issues == []
+    assert result.suggestion.clinically_signed is False
+    assert result.suggestion.clinically_released is False
+
+
+def test_openrouter_missing_quote_is_adapter_failure(
+    synthetic_ok: ReportInput, calib: CalibrationConfig
+):
+    adapter = MockCorrectionAdapter(mode="empty_quote")
+    path = FIXTURES / "jev_responses" / "seven_answers_revisao.json"
+    client = JevClient(MockJevTransport(path=path))
+    result = run_pipeline(
+        synthetic_ok,
+        client,
+        calib,
+        enable_correction=True,
+        correction_adapter=adapter,
+    )
+    assert result.aggregate.label == AggregateLabel.REVISAO
+    assert result.suggestion is not None
+    assert result.suggestion.issues == []
+    assert result.suggestion.adapter_error is not None
+    assert "quote" in result.suggestion.adapter_error.lower()
+    assert result.suggestion.clinically_signed is False
+    assert result.suggestion.clinically_released is False

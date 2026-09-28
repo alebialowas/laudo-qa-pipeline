@@ -1,4 +1,4 @@
-"""CLI entry: laudo-qa run --fixture … --mock-jev"""
+"""CLI entry: laudo-qa run --fixture … --mock-jev [--enable-correction --mock-openrouter]"""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import typer
 
 from laudo_qa.config import CalibrationConfig
 from laudo_qa.jev.client import JevClient, MockJevTransport
+from laudo_qa.openrouter.adapter import MockCorrectionAdapter
 from laudo_qa.pipeline import PipelineError, run_pipeline
 
 app = typer.Typer(name="laudo-qa", help="Laudo text QA pipeline (mocked-friendly)", no_args_is_help=True)
@@ -19,7 +20,7 @@ DEFAULT_MOCK = Path("tests/fixtures/jev_responses/seven_answers_certo.json")
 
 @app.callback()
 def _root() -> None:
-    """Text-only laudo QA (pt-BR). Live TypeSafe blocked until authorized."""
+    """Text-only laudo QA (pt-BR). Live TypeSafe/OpenRouter blocked until authorized."""
 
 
 @app.command("run")
@@ -30,6 +31,16 @@ def run_cmd(
         None,
         "--mock-response",
         help="Path to mocked SystemOneResponse JSON (default: seven_answers_certo)",
+    ),
+    enable_correction: bool = typer.Option(
+        False,
+        "--enable-correction",
+        help="Enable OpenRouter correction branch (errado|revisao only)",
+    ),
+    mock_openrouter: bool = typer.Option(
+        False,
+        "--mock-openrouter",
+        help="Use MockCorrectionAdapter (no live OpenRouter / no API key)",
     ),
     limiar_noul: Optional[float] = typer.Option(None, help="Test double limiar_noul"),
     limiar_gram: Optional[float] = typer.Option(None, help="Test double limiar_gram"),
@@ -42,6 +53,14 @@ def run_cmd(
     if not mock_jev:
         typer.echo(
             "ERROR: live TypeSafe calls blocked until authorized. Use --mock-jev.",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+
+    if enable_correction and not mock_openrouter:
+        typer.echo(
+            "ERROR: live OpenRouter calls blocked until authorized. "
+            "Use --mock-openrouter with --enable-correction.",
             err=True,
         )
         raise typer.Exit(code=2)
@@ -64,13 +83,20 @@ def run_cmd(
     )
 
     client = JevClient(MockJevTransport(path=resp_path))
+    adapter = MockCorrectionAdapter() if (enable_correction and mock_openrouter) else None
     try:
-        result = run_pipeline(report_data, client, cfg)
+        result = run_pipeline(
+            report_data,
+            client,
+            cfg,
+            enable_correction=enable_correction,
+            correction_adapter=adapter,
+        )
     except PipelineError as exc:
         typer.echo(f"ERROR: {exc}", err=True)
         raise typer.Exit(code=1) from exc
 
-    out = {
+    out: dict = {
         "label": result.aggregate.label.value,
         "keys_fired": result.aggregate.keys_fired,
         "reasons": result.aggregate.reasons,
@@ -78,6 +104,8 @@ def run_cmd(
         "config_fingerprint": result.aggregate.config_fingerprint,
         "model_ids": result.model_ids,
     }
+    if result.suggestion is not None:
+        out["suggestion"] = result.suggestion.model_dump()
     typer.echo(json.dumps(out, ensure_ascii=False, indent=2))
 
 

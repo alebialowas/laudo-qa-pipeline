@@ -1,7 +1,7 @@
 {
   "id": "001-laudo-text-qa",
   "title": "Laudo text QA pipeline (Jev gate + aggregate + OpenRouter suggest)",
-  "status": "mvp-us1-done",
+  "status": "mvp-us2-mock-done",
   "branch": "001-laudo-text-qa",
   "created": "2026-09-28",
   "specified_date": "2026-09-28",
@@ -67,6 +67,8 @@
   "tasks": "tasks.md",
   "task_count": 31,
   "implement_date": "2026-09-28",
-  "mvp_scope": "Setup+Foundational+US1 (T001-T018)",
-  "mvp_note": "mocked Jev only; domain_gram=score+1; thresholds TBD_calib; US2/US3/Polish left unchecked"
+  "mvp_scope": "Setup+Foundational+US1+US2 (T001-T022)",
+  "mvp_note": "mocked Jev + mocked OpenRouter correction branch; domain_gram=score+1; thresholds TBD_calib; US3/Polish left unchecked",
+  "us2_date": "2026-09-28",
+  "openrouter_impl": "mock_adapter_only"
 }
