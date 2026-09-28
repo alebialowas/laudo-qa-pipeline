@@ -1,7 +1,7 @@
 # Contract: OpenRouter correction adapter (opaque)
 
 **Feature**: 001-laudo-text-qa  
-**Env**: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (default `openai/gpt-4o-mini`; CLI `--openrouter-model`)  
+**Env**: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (default `openai/gpt-6-luna` (GPT-6 Luna; triage remains Jev); CLI `--openrouter-model`)  
 **Rule**: No invented OpenRouter HTTP JSON fields. This contract defines the **application Protocol** and suggestion DTO only. Vendor wire format is adapter-private until a documented source is added to research.md.
 
 ## When it runs

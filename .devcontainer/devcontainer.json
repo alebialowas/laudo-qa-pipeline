@@ -4,7 +4,7 @@
   "features": {},
   "postCreateCommand": "python -m pip install --upgrade pip && pip install -e \".[dev]\"",
   "containerEnv": {
-    "OPENROUTER_MODEL": "openai/gpt-4o-mini"
+    "OPENROUTER_MODEL": "openai/gpt-6-luna"
   },
   "remoteEnv": {
     "OPENROUTER_API_KEY": "${localEnv:OPENROUTER_API_KEY}",

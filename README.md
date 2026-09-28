@@ -12,6 +12,14 @@ Text-only radiology report quality gate (`findings` + `impression`, `pt-BR`).
 - No live TypeSafe/OpenRouter API calls until explicitly authorized (mocks/fixtures)
 - Thresholds remain `TBD_calib` placeholders — never invent production numbers
 
+
+## Two-stage models
+
+1. **Triage / quality gate:** TypeSafe **Jev** `jev-1.13.0` (Choice / Score / Noul) — labels `certo` | `revisao` | `errado`
+2. **Correction suggest (only on `errado`|`revisao`):** OpenRouter **`openai/gpt-6-luna`** via `OPENROUTER_API_KEY` + `OPENROUTER_MODEL`
+
+Live OpenRouter stays blocked until authorized; mock path works without keys. Override model per run with `--openrouter-model`.
+
 ## Quickstart
 
 See [`specs/001-laudo-text-qa/quickstart.md`](specs/001-laudo-text-qa/quickstart.md).
@@ -34,7 +42,7 @@ In the GitHub UI: **Settings → Secrets and variables → Codespaces** (user or
 | Name | Purpose |
 |---|---|
 | `OPENROUTER_API_KEY` | OpenRouter API key (never commit) |
-| `OPENROUTER_MODEL` | Model id, e.g. `openai/gpt-4o-mini`, `anthropic/claude-3.5-sonnet` |
+| `OPENROUTER_MODEL` | Model id, e.g. `openai/gpt-6-luna`, `openai/gpt-6-luna-pro` |
 | `TYPESAFE_API_KEY` | Optional; only when live Jev is authorized |
 
 Rebuild/reopen the Codespace after adding secrets so they appear as env vars.
@@ -43,14 +51,14 @@ Or locally / inside Codespace:
 
 ```bash
 export OPENROUTER_API_KEY=sk-or-...
-export OPENROUTER_MODEL=openai/gpt-4o-mini
+export OPENROUTER_MODEL=openai/gpt-6-luna
 ```
 
 Choose model per run:
 
 ```bash
 laudo-qa run --fixture tests/fixtures/reports/synthetic_ok.json --mock-jev \
-  --enable-correction --mock-openrouter --openrouter-model anthropic/claude-3.5-sonnet
+  --enable-correction --mock-openrouter --openrouter-model openai/gpt-6-luna-pro
 ```
 
 Default mock path (no keys):

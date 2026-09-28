@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 
 # Default OpenRouter model id (override with OPENROUTER_MODEL or --openrouter-model).
-DEFAULT_OPENROUTER_MODEL = "openai/gpt-4o-mini"
+DEFAULT_OPENROUTER_MODEL = "openai/gpt-6-luna"
 
 
 def openrouter_api_key() -> str | None:
