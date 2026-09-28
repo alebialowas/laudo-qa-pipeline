@@ -1,10 +1,20 @@
-# Contract: OpenRouter correction adapter (opaque)
+# Contract: OpenRouter adapters (gate + correction)
 
 **Feature**: 001-laudo-text-qa  
-**Env**: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (default `openai/gpt-6-luna` (GPT-6 Luna; triage remains Jev); CLI `--openrouter-model`)  
-**Rule**: No invented OpenRouter HTTP JSON fields. This contract defines the **application Protocol** and suggestion DTO only. Vendor wire format is adapter-private until a documented source is added to research.md.
+**Provider**: OpenRouter for **both** triage/gate and correction (two model ids, one auth).  
+**Env**: `OPENROUTER_API_KEY` (shared); `OPENROUTER_MODEL` default `openai/gpt-6-luna` (correction); optional `OPENROUTER_JEV_MODEL` default `typesafe/jev-1.13` (gate — see `jev-openrouter-gate.md`); CLI `--openrouter-model` for correction override.  
+**Rule**: No invented OpenRouter HTTP JSON fields in public contracts. Application Protocols + DTOs only; vendor wire format is adapter-private until documented in research.md.
 
-## When it runs
+## Two-stage models
+
+| Stage | OpenRouter model id | Auth | Contract |
+|---|---|---|---|
+| Triage / quality gate | `typesafe/jev-1.13` | `OPENROUTER_API_KEY` | `jev-openrouter-gate.md` |
+| Correction | `openai/gpt-6-luna` (default) | same key | this file |
+
+`TYPESAFE_API_KEY` is **out of scope** for the gate path.
+
+## When correction runs
 
 | Aggregate label | Correction enabled | Adapter called? |
 |---|---|---|
@@ -13,7 +23,7 @@
 | `revisao` | true | Yes |
 | `errado` / `revisao` | false | No |
 
-## Protocol (Python sketch)
+## Protocol (Python sketch) — correction
 
 ```python
 class CorrectionAdapter(Protocol):
@@ -32,11 +42,12 @@ class CorrectionAdapter(Protocol):
 Implementation MUST:
 
 - Read API key from env `OPENROUTER_API_KEY` (not from git).
-- Read model id from env `OPENROUTER_MODEL` or constructor/CLI override (Codespaces secret or containerEnv).
+- Read correction model id from env `OPENROUTER_MODEL` or constructor/CLI override (default `openai/gpt-6-luna`).
 - Use system prompt role: Portuguese laudo **text** editor — fix inconsistency/grammar only; cite quotes; do not invent findings/diagnoses; do not sign/release.
 - Pass user payload: laudo text + `keys_fired` + `scores` + `label`.
 - Map vendor response conservatively into `CorrectionSuggestion`.
 - Always set `clinically_signed=false` and `clinically_released=false`.
+- **Mocks MUST work without any API key.** Live remains blocked until explicit release.
 
 ## Application-level suggestion DTO
 
@@ -65,6 +76,7 @@ Implementation MUST:
 
 ## Non-goals
 
-- Documenting raw OpenRouter chat/completions field names here (unknown / undocumented in-repo).
+- Documenting raw OpenRouter chat/completions field names here.
 - Clinical authorization workflows.
 - Hapvida-specific payloads.
+- Reintroducing TypeSafe-direct gate auth.

@@ -6,7 +6,7 @@
 
 **Status**: Tasks
 
-**Input**: User description: "Text-only radiology report QA (pt-BR). Domain package v0 locked from Laudo QA Pipeline bot. Entrada: { id?, modality?, findings, impression, language: \"pt-BR\" } — text only; no image; no real PHI in fixtures. Jev (TypeSafe) quality gate model pin jev-1.13.0 via POST /v1/systemone; seven parallel questions (Q_STRUCT Choice, Q_CONTRA/Q_LAT/Q_RESID/Q_AMB Noul, Q_GRAM Score 1–5, Q_ACTION Choice). Code-side aggregation to certo|revisao|errado with TBD_calib thresholds (no production hardcode). OpenRouter correction branch only on errado|revisao — suggest with cited quotes; never sign/release clinically. Acceptance: PT labeled fixtures, valid Jev schema, deterministic aggregation, logging {label, scores, keys_fired, suggestion, model_ids}. Target private repo alebialowas/laudo-qa-pipeline. Block: no real PHI fixtures."
+**Input**: User description: "Text-only radiology report QA (pt-BR). Domain package v0 locked from Laudo QA Pipeline bot. Entrada: { id?, modality?, findings, impression, language: \"pt-BR\" } — text only; no image; no real PHI in fixtures. Jev quality gate via OpenRouter model pin typesafe/jev-1.13 (no TypeSafe /v1/systemone direct; auth OPENROUTER_API_KEY only); seven parallel questions (Q_STRUCT Choice, Q_CONTRA/Q_LAT/Q_RESID/Q_AMB Noul, Q_GRAM Score 1–5, Q_ACTION Choice). Code-side aggregation to certo|revisao|errado with TBD_calib thresholds (no production hardcode). OpenRouter correction branch only on errado|revisao — suggest with cited quotes; never sign/release clinically. Acceptance: PT labeled fixtures, valid Jev schema, deterministic aggregation, logging {label, scores, keys_fired, suggestion, model_ids}. Target private repo alebialowas/laudo-qa-pipeline. Block: no real PHI fixtures."
 
 ## Clarifications
 
@@ -26,7 +26,7 @@ As an operator running the pipeline on a synthetic pt-BR laudo text, I submit fi
 
 **Acceptance Scenarios**:
 
-1. **Given** a valid `ReportInput` with non-empty `findings` and `impression` and `language: "pt-BR"`, **When** the Jev gate runs, **Then** the system builds Jev state by concatenating Achados + Impressão (and modality if present) and issues seven parallel questions with model pin `jev-1.13.0` via documented `POST /v1/systemone`.
+1. **Given** a valid `ReportInput` with non-empty `findings` and `impression` and `language: "pt-BR"`, **When** the Jev gate runs, **Then** the system builds Jev state by concatenating Achados + Impressão (and modality if present) and issues seven parallel questions via OpenRouter with model pin `typesafe/jev-1.13` (auth `OPENROUTER_API_KEY`; no TypeSafe-direct gate).
 2. **Given** valid schema-conformant Jev results for Q_STRUCT, Q_CONTRA, Q_LAT, Q_RESID, Q_GRAM, Q_AMB, and Q_ACTION, **When** aggregation runs, **Then** the output label is exactly one of `certo` | `revisao` | `errado` per the domain v0 rules below — with thresholds referenced as `TBD_calib` (not hardcoded production numbers).
 3. **Given** Q_CONTRA, Q_LAT, Q_RESID, or Q_AMB ≥ `limiar_noul` (TBD_calib) **OR** Q_GRAM ≤ `limiar_gram` (TBD_calib) **OR** Q_ACTION = `corrigir`, **When** aggregation runs, **Then** the label is `errado`.
 4. **Given** no `errado` condition, but low confidence on any critical key **OR** Q_ACTION = `revisar` **OR** Q_STRUCT ≠ `completo`, **When** aggregation runs, **Then** the label is `revisao`.
@@ -88,7 +88,7 @@ As an operator preparing calibration, I store structured logs and Portuguese lab
 - **FR-001**: System MUST accept `ReportInput` with optional `id`, optional `modality`, required `findings`, required `impression`, and `language: "pt-BR"`; text only — no image clinical input.
 - **FR-002**: System MUST NOT perform clinical diagnosis from images and MUST NOT imply a signed clinical release.
 - **FR-003**: Fixtures MUST be synthetic or de-identified only; real PHI in fixtures is forbidden.
-- **FR-004**: Jev quality gate MUST use model pin `jev-1.13.0` and documented `POST /v1/systemone` (docs.typesafe.ai); MUST NOT invent undocumented TypeSafe fields.
+- **FR-004**: Jev quality gate MUST use OpenRouter model pin `typesafe/jev-1.13` with auth `OPENROUTER_API_KEY` only (MUST NOT call TypeSafe `POST /v1/systemone` directly; MUST NOT require `TYPESAFE_API_KEY` for the gate); MUST NOT invent undocumented OpenRouter/TypeSafe wire fields.
 - **FR-005**: Jev state MUST concatenate Achados (`findings`) + Impressão (`impression`), appending modality when present.
 - **FR-006**: System MUST run these seven questions (parallel where feasible):
   1. **Q_STRUCT** (Choice) — usable findings+impression sections? `completo` | `parcial` | `ausente`
@@ -106,7 +106,7 @@ As an operator preparing calibration, I store structured logs and Portuguese lab
 - **FR-009**: Numeric thresholds (`limiar_noul`, `limiar_gram`, confidence floors) MUST remain `TBD_calib`; production MUST NOT hardcode uncalibrated values.
 - **FR-010**: OpenRouter correction branch MUST run only when label is `errado` or `revisao`.
 - **FR-011**: OpenRouter suggestions MUST cite quotes, MUST NOT invent findings/diagnoses, and MUST NEVER sign/release clinically.
-- **FR-012**: OpenRouter access MUST use an adapter + environment variable `OPENROUTER_API_KEY`; secrets MUST NOT be committed to git.
+- **FR-012**: Gate and correction MUST use OpenRouter adapters + environment variable `OPENROUTER_API_KEY` (correction default model `openai/gpt-6-luna`); mocks MUST work without a key; secrets MUST NOT be committed to git; live calls remain blocked until explicitly authorized.
 - **FR-013**: Each run MUST be able to log `{ label, scores, keys_fired, suggestion, model_ids }` for calibration.
 - **FR-014**: System MUST NOT invent Hapvida tables or TypeSafe/OpenRouter API fields without documented sources.
 - **FR-015**: Target publish repository is private `alebialowas/laudo-qa-pipeline`; GitHub remote creation/push is out of scope for this specify phase.
@@ -138,7 +138,7 @@ As an operator preparing calibration, I store structured logs and Portuguese lab
 - Domain package **v0** from the Laudo QA Pipeline bot is authoritative Input for questions, aggregation rules, and OpenRouter prompt skeleton.
 - Numeric thresholds are unknown until PT labeled calibration (`TBD_calib`); tests use explicit test doubles, not production hardcodes.
 - TypeSafe/Jev request and response field details follow `docs.typesafe.ai`; this specify phase does not invent fields.
-- OpenRouter has no local API doc in-repo yet; the adapter is opaque and env-keyed (`OPENROUTER_API_KEY`); field mapping will be documented in plan/research when sources exist.
+- OpenRouter wire JSON has no local API doc in-repo yet; gate (`typesafe/jev-1.13`) and correction (`openai/gpt-6-luna`) adapters are opaque and env-keyed (`OPENROUTER_API_KEY`); field mapping will be documented in research when sources exist. Plan reopen 2026-09-28 superseded TypeSafe-direct gate.
 - No Hapvida table schemas are in scope for v0.
 - Live TypeSafe/OpenRouter calls are blocked during specify; implementation may mock until an explicit live-test authorization.
 - Target GitHub repo `alebialowas/laudo-qa-pipeline` is private and not created in this phase.

@@ -21,18 +21,19 @@ Resolve Technical Context unknowns and lock integration patterns for Jev (TypeSa
 
 ---
 
-## R2 — Jev / TypeSafe HTTP contract (documented)
+## R2 — Jev gate via OpenRouter (Alexandre 2026-09-28)
 
-- **Decision**: Call `POST https://api.typesafe.ai/v1/systemone` with `Authorization: Bearer <TYPESAFE_API_KEY>`, body `{ "state", "model": "jev-1.13.0", "questions": {…} }`. Expect `{ "model", "answers", "usage" }` per [docs.typesafe.ai / jevwiki HTTP API](https://jevwiki.ai/wiki/reference/http-api.md). Question primitives only: `noul`, `choice`, `score`.
-- **Documented answer shapes used**:
+- **Decision (current)**: Quality gate calls **OpenRouter** with model id **`typesafe/jev-1.13`**, auth **`OPENROUTER_API_KEY` only**. Do **not** call TypeSafe `POST /v1/systemone` and do **not** use `TYPESAFE_API_KEY` for the gate. Correction remains OpenRouter model **`openai/gpt-6-luna`** (same key, different model). Application still builds seven questions (`noul` / `choice` / `score`) and maps answers into the same shapes used for aggregation. OpenRouter **wire** JSON is adapter-private until a documented source is cited (constitution VII — opaque adapter).
+- **Application-facing answer shapes retained**:
   - **Noul**: `{ type, noul }` — **no `confidence` field**
   - **Choice**: `{ type, choice, probabilities, confidence }`
   - **Score**: `{ type, score, legend, probabilities, confidence }`
-- **Rationale**: Constitution II/VII — documented fields only; model pin required for comparable calibration.
-- **Alternatives considered**:
-  - Alias `jev-latest` — rejected for production/calibration path (alias moves; pin `jev-1.13.0`).
-  - Seven separate HTTP calls — rejected; API supports multiple questions in one `questions` map (true parallelism at model side).
-  - Inventing extra TypeSafe fields — rejected (constitution VII).
+- **Rationale**: Operator decision — single provider, two models; simpler secrets (one key); comparable pin via OpenRouter model id.
+- **Alternatives considered / superseded**:
+  - TypeSafe-direct `POST /v1/systemone` + `TYPESAFE_API_KEY` + pin `jev-1.13.0` — **superseded 2026-09-28**.
+  - Alias `jev-latest` — rejected (pin moves).
+  - Inventing OpenRouter wire fields — rejected (constitution VII); keep opaque until docs exist.
+  - Seven separate HTTP calls — rejected; one logical `questions` map per gate call.
 
 ### State construction
 
@@ -42,7 +43,7 @@ Resolve Technical Context unknowns and lock integration patterns for Jev (TypeSa
 
 ### Q_GRAM Score scale (domain 1–5 vs TypeSafe 0-based criteria)
 
-- **Decision**: Build Score `criteria` as an **ordered array of 5 level descriptions** (TypeSafe indices 0…4). Domain Portuguese quality labels map as: index 0 = severe sense-changing (domain **1**), …, index 4 = clean (domain **5**). Aggregation compares **`domain_gram = typesafe_score + 1`** against `limiar_gram` (`TBD_calib`) so FR language “Score 1–5” stays intact.
+- **Decision**: Build Score `criteria` as an **ordered array of 5 level descriptions** (TypeSafe indices 0…4). Domain Portuguese quality labels map as: index 0 = severe sense-changing (domain **1**), …, index 4 = clean (domain **5**). Aggregation compares **`domain_gram = score + 1`** against `limiar_gram` (`TBD_calib`) so FR language “Score 1–5” stays intact.
 - **Rationale**: TypeSafe Score criteria are 0-indexed arrays; domain package speaks 1–5. Explicit conversion avoids silent off-by-one in calibration.
 - **Alternatives considered**: Calibrate `limiar_gram` on raw 0–4 TypeSafe score — workable but mismatches FR wording; rejected for clarity.
 
@@ -128,7 +129,7 @@ Resolve Technical Context unknowns and lock integration patterns for Jev (TypeSa
 
 ## R7 — Secrets and publish
 
-- **Decision**: `.env.example` documents `TYPESAFE_API_KEY` and `OPENROUTER_API_KEY` names only. Real keys never committed. GitHub private repo `alebialowas/laudo-qa-pipeline` is the **target** name; **no** `gh repo create` / push in plan or tasks phases.
+- **Decision**: `.env.example` documents `OPENROUTER_API_KEY` (and optional `OPENROUTER_MODEL` / `OPENROUTER_JEV_MODEL`) only for the gate+correction path. `TYPESAFE_API_KEY` is not required for the gate. Real keys never committed.
 - **Rationale**: Constitution VI; FR-015.
 
 ---

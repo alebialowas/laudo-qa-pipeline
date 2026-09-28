@@ -1,3 +1,5 @@
+> **Plan reopen 2026-09-28:** Gate transport is OpenRouter `typesafe/jev-1.13` + `OPENROUTER_API_KEY` (see `contracts/jev-openrouter-gate.md`). Historical task wording mentioning TypeSafe `/v1/systemone` / `TYPESAFE_API_KEY` / `jev-1.13.0` is superseded for **new** implement work; completed MVP mocks remain until a follow-up implement retargets the client. Live still blocked. Mocks must stay keyless.
+
 ---
 description: "Task list for Laudo Text QA Pipeline implementation"
 ---
@@ -42,7 +44,7 @@ pyproject.toml
 
 - [x] T001 Create directory layout `src/laudo_qa/`, `src/laudo_qa/jev/`, `src/laudo_qa/openrouter/`, `tests/unit/`, `tests/contract/`, `tests/integration/`, `tests/fixtures/reports/`, `tests/fixtures/jev_responses/`, `data/` (gitignored) with package `__init__.py` markers under `src/laudo_qa/`
 - [x] T002 [P] Initialize Python 3.11+ project in `./pyproject.toml` with package `laudo_qa`, deps Pydantic v2, httpx, typer (CLI), optional extras `api` (fastapi, uvicorn) and `dev` (pytest, pytest-asyncio, ruff)
-- [x] T003 [P] Create `./.env.example` at repo root documenting `TYPESAFE_API_KEY`, `OPENROUTER_API_KEY`, and `ALLOW_UNCALIBRATED=false` — no real secrets
+- [x] T003 [P] Create `./.env.example` at repo root documenting OpenRouter secrets (historically also TYPESAFE; **reopen:** gate auth is `OPENROUTER_API_KEY` only) and `ALLOW_UNCALIBRATED=false` — no real secrets
 - [x] T004 [P] Add minimal `./README.md` pointing to `specs/001-laudo-text-qa/quickstart.md` and stating text-only / no PHI / no live calls until authorized
 
 ---

@@ -143,7 +143,7 @@ Persisted/emitted run record for later PT labeled calibration.
 | `scores` | object | yes | From AggregateResult |
 | `keys_fired` | list[string] | yes | |
 | `suggestion` | object \| null | yes | CorrectionSuggestion or null |
-| `model_ids` | object | yes | e.g. `{ "jev": "jev-1.13.0", "openrouter": "<adapter-reported-or-null>" }` |
+| `model_ids` | object | yes | e.g. `{ "jev": "typesafe/jev-1.13", "openrouter": "openai/gpt-6-luna" or null }` |
 | `report_id` | string \| null | no | From ReportInput.id |
 | `ts` | string | yes | ISO-8601 timestamp |
 

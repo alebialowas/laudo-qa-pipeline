@@ -8,8 +8,10 @@
   "domain_package": "v0",
   "domain_source": "Laudo QA Pipeline bot (locked Input)",
   "language": "pt-BR",
-  "jev_model": "jev-1.13.0",
-  "jev_endpoint": "POST /v1/systemone",
+  "jev_model": "typesafe/jev-1.13",
+  "jev_endpoint": "OpenRouter model typesafe/jev-1.13",
+  "openrouter_correction_model": "openai/gpt-6-luna",
+  "gate_auth": "OPENROUTER_API_KEY",
   "jev_docs": "docs.typesafe.ai",
   "aggregation_labels": [
     "certo",

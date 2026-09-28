@@ -46,7 +46,7 @@ pytest tests/unit/test_aggregation.py -q
 
 ### V2 — Jev request shape (US1)
 
-Build questions for a synthetic `ReportInput` and assert the outgoing JSON matches [contracts/jev-systemone.md](./contracts/jev-systemone.md): `model=jev-1.13.0`, seven keys, documented types only.
+Build questions for a synthetic `ReportInput` and assert the logical gate payload matches [contracts/jev-openrouter-gate.md](./contracts/jev-openrouter-gate.md): OpenRouter model `typesafe/jev-1.13`, seven keys, choice/noul/score types only; mocks without API key.
 
 ```bash
 pytest tests/contract/test_jev_request_schema.py -q
@@ -88,7 +88,7 @@ laudo-qa run --fixture tests/fixtures/reports/synthetic_ok.json --mock-jev
 
 ## Live calls
 
-**Blocked** until explicitly authorized. When authorized later: set `TYPESAFE_API_KEY` / `OPENROUTER_API_KEY`, keep fixtures synthetic, remember TypeSafe US processing / ZDR — still no real PHI.
+**Blocked** until explicitly authorized. When authorized later: set `OPENROUTER_API_KEY` (gate model `typesafe/jev-1.13`, correction `openai/gpt-6-luna`), keep fixtures synthetic — still no real PHI. Do not use `TYPESAFE_API_KEY` for the gate.
 
 ## Success mapping
 

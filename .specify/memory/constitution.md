@@ -1,6 +1,8 @@
 <!--
 Sync Impact Report
-- Version: 1.0.0 (initial)
+- Version: 1.1.0 ← 1.0.0
+- Amended: Principle II — Jev gate via OpenRouter model `typesafe/jev-1.13` (no TypeSafe `/v1/systemone` direct; no TYPESAFE_API_KEY for gate). Principle IV/VI — shared OPENROUTER_API_KEY for gate + correction; correction default `openai/gpt-6-luna`.
+- Impact: specs/001-laudo-text-qa plan, research, contracts, spec FR-004, feature.json, quickstart, data-model model_ids
 - Scope: Laudo QA Pipeline — text-only quality gate for radiology report findings/impression (pt-BR); no clinical diagnosis from images
 - Language: Spec Kit artifacts MUST be English; stakeholder chat MAY be Portuguese
 -->
@@ -23,16 +25,17 @@ The pipeline operates on **report text only**. It MUST NOT accept images as clin
 
 **Rationale:** clinical diagnosis and imaging interpretation are out of scope and unsafe for this personal experiment; PHI fixtures create compliance and trust risk.
 
-### II. Jev (TypeSafe) Is the Quality Gate
+### II. Jev via OpenRouter Is the Quality Gate
 
-All quality questions run through **Jev** (TypeSafe) with model pin **`jev-1.13.0`**.
+All quality questions run through **Jev** served over **OpenRouter** with model pin **`typesafe/jev-1.13`**.
 
-- Calls MUST use `POST /v1/systemone` per documented TypeSafe API (`docs.typesafe.ai`).
-- Question types used: Choice, Score, Noul — only as documented; do not invent undocumented API fields.
+- Calls MUST use OpenRouter with auth **`OPENROUTER_API_KEY`** only. **`TYPESAFE_API_KEY` is out of the gate path** (no TypeSafe `POST /v1/systemone` direct).
+- Question types used: Choice, Score, Noul — application-facing semantics as in domain pack; do not invent undocumented OpenRouter/TypeSafe wire fields.
 - State for Jev: concatenate Achados (findings) + Impressão (impression), plus modality when present.
-- Do not invent TypeSafe request/response fields without a documented source.
+- Correction uses the same OpenRouter provider with a **different** model (`openai/gpt-6-luna` by default).
+- Mocks MUST work without any API key. Live calls remain blocked until explicitly authorized.
 
-**Rationale:** a single pinned model and documented endpoint keep results comparable and auditable.
+**Rationale:** Alexandre decision 2026-09-28 — single provider, two models; comparable pin via OpenRouter model id.
 
 ### III. Aggregation Labels Are Code-Side; Thresholds After Calibration
 
@@ -54,7 +57,7 @@ An OpenRouter correction path MAY run **only** when the aggregate label is `erra
 - Suggestions MUST cite quotes from the report text for each issue.
 - The system MUST NOT invent findings or diagnoses not supported by the input text.
 - The system MUST NEVER sign, release, or clinically authorize a report.
-- OpenRouter access uses an adapter + env `OPENROUTER_API_KEY` (no local API doc yet — do not invent fields).
+- OpenRouter access uses adapters + env `OPENROUTER_API_KEY` for both gate and correction (no invented wire fields).
 
 **Rationale:** correction is an assistive draft for human editors; clinical responsibility stays with the human.
 
@@ -70,7 +73,7 @@ Work follows Spec Kit phases: constitution → specify → (clarify) → plan �
 
 ### VI. Secrets and Repository Hygiene
 
-- API keys (TypeSafe/Jev, OpenRouter), `.env` files, and credentials MUST stay out of git.
+- API keys (`OPENROUTER_API_KEY`), `.env` files, and credentials MUST stay out of git. Gate does not use `TYPESAFE_API_KEY`.
 - Target publish repo is private **`alebialowas/laudo-qa-pipeline`** (personal experiment).
 - Do not create or push the GitHub remote until an explicit publish/push phase.
 
@@ -80,14 +83,14 @@ Work follows Spec Kit phases: constitution → specify → (clarify) → plan �
 
 Do not invent Hapvida tables, TypeSafe/Jev API fields, or OpenRouter request/response fields without documented sources.
 
-- Prefer documented sources (`docs.typesafe.ai`, OpenRouter adapter docs when available).
+- Prefer documented sources (OpenRouter model docs when available; historical TypeSafe/jevwiki only for answer-shape semantics retained in-app).
 - When documentation is missing, record the gap in research/plan and use opaque adapters — do not fabricate schemas.
 
 **Rationale:** invented fields break integrations and hide unknowns.
 
 ## Constraints
 
-- No live calls to TypeSafe/Jev or OpenRouter during specify/plan unless explicitly authorized later; use mocks/fixtures for tests.
+- No live calls to OpenRouter (gate or correction) during specify/plan unless explicitly authorized later; use mocks/fixtures for tests.
 - Block: no real PHI fixtures (US processing / ZDR enterprise constraints).
 - Aggregation thresholds remain `TBD_calib` until PT labeled calibration completes.
 - This is a personal experiment under `alebialowas`; not a production clinical device.
@@ -96,4 +99,4 @@ Do not invent Hapvida tables, TypeSafe/Jev API fields, or OpenRouter request/res
 
 This constitution supersedes informal bot notes for this product. Amendments require an updated version, Sync Impact Report, and alignment of open specs/tasks.
 
-**Version**: 1.0.0 | **Ratified**: 2026-09-28 | **Last Amended**: 2026-09-28
+**Version**: 1.1.0 | **Ratified**: 2026-09-28 | **Last Amended**: 2026-09-28
