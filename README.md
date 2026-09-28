@@ -22,3 +22,14 @@ pip install -e ".[dev]"
 pytest -q
 laudo-qa run --fixture tests/fixtures/reports/synthetic_ok.json --mock-jev
 ```
+
+## Codespaces
+
+Open this repo in GitHub Codespaces (devcontainer installs `.[dev]` on create):
+
+```bash
+pytest -q
+laudo-qa run --fixture tests/fixtures/reports/synthetic_ok.json --mock-jev
+```
+
+Mocks only — no TypeSafe/OpenRouter keys needed for the MVP path. Synthetic fixtures only.
