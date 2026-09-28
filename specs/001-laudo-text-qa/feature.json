@@ -1,7 +1,7 @@
 {
   "id": "001-laudo-text-qa",
   "title": "Laudo text QA pipeline (Jev gate + aggregate + OpenRouter suggest)",
-  "status": "specified",
+  "status": "tasks",
   "branch": "001-laudo-text-qa",
   "created": "2026-09-28",
   "specified_date": "2026-09-28",
@@ -11,7 +11,11 @@
   "jev_model": "jev-1.13.0",
   "jev_endpoint": "POST /v1/systemone",
   "jev_docs": "docs.typesafe.ai",
-  "aggregation_labels": ["certo", "revisao", "errado"],
+  "aggregation_labels": [
+    "certo",
+    "revisao",
+    "errado"
+  ],
   "thresholds": "TBD_calib",
   "openrouter_branch": "errado|revisao_only",
   "target_repo": "alebialowas/laudo-qa-pipeline",
@@ -19,7 +23,7 @@
     "github_private_repo_not_created",
     "thresholds_TBD_calib_pending_pt_labeled_calibration",
     "openrouter_local_api_doc_not_yet_available",
-    "no_live_typesafe_or_openrouter_calls_in_specify"
+    "no_live_typesafe_or_openrouter_calls_until_authorized"
   ],
   "questions": [
     "Q_STRUCT",
@@ -36,5 +40,30 @@
     "AggregateLabel",
     "CorrectionSuggestion",
     "CalibrationLog"
-  ]
+  ],
+  "plan_date": "2026-09-28",
+  "planned_date": "2026-09-28",
+  "critical_keys_confidence": [
+    "Q_CONTRA",
+    "Q_LAT",
+    "Q_RESID",
+    "Q_AMB",
+    "Q_GRAM",
+    "Q_ACTION"
+  ],
+  "critical_keys_note": "Q_STRUCT excluded from confidence-critical list; routes to revisao solely via choice != completo",
+  "host_stack": "python3.11_package_fastapi_optional_pytest",
+  "plan": "plan.md",
+  "research": "research.md",
+  "data_model": "data-model.md",
+  "quickstart": "quickstart.md",
+  "contracts": [
+    "contracts/jev-systemone.md",
+    "contracts/aggregation.md",
+    "contracts/openrouter-adapter.md"
+  ],
+  "tasksGenerated": true,
+  "tasks_date": "2026-09-28",
+  "tasks": "tasks.md",
+  "task_count": 31
 }

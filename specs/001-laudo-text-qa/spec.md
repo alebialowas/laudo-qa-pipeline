@@ -4,7 +4,7 @@
 
 **Created**: 2026-09-28
 
-**Status**: Specified
+**Status**: Tasks
 
 **Input**: User description: "Text-only radiology report QA (pt-BR). Domain package v0 locked from Laudo QA Pipeline bot. Entrada: { id?, modality?, findings, impression, language: \"pt-BR\" } — text only; no image; no real PHI in fixtures. Jev (TypeSafe) quality gate model pin jev-1.13.0 via POST /v1/systemone; seven parallel questions (Q_STRUCT Choice, Q_CONTRA/Q_LAT/Q_RESID/Q_AMB Noul, Q_GRAM Score 1–5, Q_ACTION Choice). Code-side aggregation to certo|revisao|errado with TBD_calib thresholds (no production hardcode). OpenRouter correction branch only on errado|revisao — suggest with cited quotes; never sign/release clinically. Acceptance: PT labeled fixtures, valid Jev schema, deterministic aggregation, logging {label, scores, keys_fired, suggestion, model_ids}. Target private repo alebialowas/laudo-qa-pipeline. Block: no real PHI fixtures."
 
