@@ -1,0 +1,42 @@
+# Spec Kit / agent local
+.cursor/
+*.local
+
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+*secrets*
+**/token*
+**/tokens/
+**/api_key*
+**/apikey*
+
+# PHI / sensitive fixtures (never commit real PHI)
+fixtures/raw-phi/
+**/raw-phi/
+**/*phi*real*
+**/*patient*real*
+
+# Local runtime state & caches
+data/
+state/
+*.sqlite
+*.db
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.DS_Store
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
