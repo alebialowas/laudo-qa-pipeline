@@ -4,7 +4,8 @@ Text-only radiology report quality gate (`findings` + `impression`, `pt-BR`).
 
 - **Jev (TypeSafe)** `jev-1.13.0` via `POST /v1/systemone` — quality questions
 - **Code-side aggregation** → `certo` | `revisao` | `errado` (thresholds `TBD_calib`)
-- **OpenRouter** correction suggest only on `errado`|`revisao` (US2 — not in MVP)
+- **OpenRouter** correction suggest only on `errado`|`revisao` (US2 — mock path available)
+- **Web mock UI** (Streamlit) — Feature `002-web-mock-ui`
 
 ## Constraints
 
@@ -30,6 +31,17 @@ pip install -e ".[dev]"
 pytest -q
 laudo-qa run --fixture tests/fixtures/reports/synthetic_ok.json --mock-jev
 ```
+
+## Web UI (mock)
+
+See [`docs/web-ui.md`](docs/web-ui.md) and [`specs/002-web-mock-ui/`](specs/002-web-mock-ui/).
+
+```bash
+pip install -e ".[dev,ui]"
+streamlit run src/laudo_qa/webapp.py --server.port 8501 --server.address 0.0.0.0
+```
+
+Forward port **8501** in Codespaces. Synthetic text only — never paste real PHI.
 
 ## Codespaces
 
@@ -69,4 +81,3 @@ laudo-qa run --fixture tests/fixtures/reports/synthetic_ok.json --mock-jev
 ```
 
 Synthetic fixtures only — no real PHI.
-

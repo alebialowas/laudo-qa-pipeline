@@ -2,7 +2,7 @@
   "name": "laudo-qa-pipeline",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "features": {},
-  "postCreateCommand": "python -m pip install --upgrade pip && pip install -e \".[dev]\"",
+  "postCreateCommand": "python -m pip install --upgrade pip && pip install -e \".[dev,ui]\"",
   "containerEnv": {
     "OPENROUTER_MODEL": "openai/gpt-6-luna"
   },
@@ -21,10 +21,14 @@
       "settings": {
         "python.defaultInterpreterPath": "/usr/local/bin/python",
         "python.testing.pytestEnabled": true,
-        "python.testing.pytestArgs": ["tests"]
+        "python.testing.pytestArgs": [
+          "tests"
+        ]
       }
     }
   },
-  "forwardPorts": [],
+  "forwardPorts": [
+    8501
+  ],
   "remoteUser": "vscode"
 }

@@ -138,6 +138,7 @@ pyproject.toml
 **Purpose**: Docs, optional API, hygiene — no scope expansion into Hapvida or live APIs.
 
 - [ ] T028 [P] Optional FastAPI thin surface `POST /v1/qa` in `src/laudo_qa/api.py` wrapping pipeline (mocked-friendly); exclude secrets from responses
+  - **Note (2026-09-28):** left unchecked — Streamlit form in Feature `002-web-mock-ui` (`src/laudo_qa/webapp.py`) fulfills the web demo ask; FastAPI remains optional bonus
 - [ ] T029 [P] Add ruff/pytest config in `pyproject.toml` and ensure `pytest -q` passes lean suite
 - [ ] T030 Run `specs/001-laudo-text-qa/quickstart.md` validation scenarios V1–V5 and fix gaps without inventing schemas
 - [ ] T031 [P] Verify `.gitignore` excludes `.env`, `data/`, secrets, and `fixtures/raw-phi/`; confirm no keys in git status before commit

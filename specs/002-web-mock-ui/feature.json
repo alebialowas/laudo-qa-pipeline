@@ -1,0 +1,25 @@
+{
+  "id": "002-web-mock-ui",
+  "title": "Web mock UI (Streamlit form + mock Jev gate)",
+  "status": "done",
+  "branch": "001-laudo-text-qa",
+  "created": "2026-09-28",
+  "specified_date": "2026-09-28",
+  "language": "pt-BR",
+  "ui_stack": "streamlit",
+  "mock_only": true,
+  "live_apis_blocked": true,
+  "no_phi": true,
+  "target_repo": "alebialowas/laudo-qa-pipeline",
+  "depends_on": "001-laudo-text-qa",
+  "aggregation_labels": [
+    "certo",
+    "revisao",
+    "errado"
+  ],
+  "plan": "plan.md",
+  "tasks": "tasks.md",
+  "spec": "spec.md",
+  "implement_date": "2026-09-28",
+  "impl": "streamlit_mock_ui_helpers"
+}

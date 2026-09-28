@@ -93,8 +93,8 @@ def test_no_hardcoded_limiar_in_production_modules():
     pattern_names = set(_THRESHOLD_FIELDS)
     offenders: list[str] = []
     for path in SRC_ROOT.rglob("*.py"):
-        if path.name == "cli.py":
-            # CLI injects explicit test doubles for --mock-jev path only (documented)
+        if path.name in ("cli.py", "webapp.py"):
+            # CLI / Streamlit mock UI inject explicit test doubles for --mock-jev path only
             continue
         src = path.read_text(encoding="utf-8")
         tree = ast.parse(src)
