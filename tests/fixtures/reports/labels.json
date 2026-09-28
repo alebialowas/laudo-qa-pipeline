@@ -1,0 +1,14 @@
+{
+  "description": "Synthetic PT labeled calibration fixtures only (PHI-free). Labels live in this sidecar (and filenames); report JSON stays ReportInput-only.",
+  "labels": {
+    "synthetic_ok.json": "certo",
+    "synthetic_certo.json": "certo",
+    "synthetic_revisao.json": "revisao",
+    "synthetic_errado.json": "errado"
+  },
+  "mock_jev_responses": {
+    "certo": "tests/fixtures/jev_responses/seven_answers_certo.json",
+    "revisao": "tests/fixtures/jev_responses/seven_answers_revisao.json",
+    "errado": "tests/fixtures/jev_responses/seven_answers_errado.json"
+  }
+}

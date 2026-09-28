@@ -120,14 +120,14 @@ pyproject.toml
 
 ### Tests for User Story 3
 
-- [ ] T023 [P] [US3] No-PHI fixture audit in `tests/unit/test_no_phi_fixtures.py`: scan `tests/fixtures/**` for forbidden real-PHI markers / paths; assert only synthetic content
-- [ ] T024 [P] [US3] Unit test that production config path has no numeric limiar defaults (all None/TBD_calib) in `tests/unit/test_calibration_config.py`; test doubles only inside tests
+- [x] T023 [P] [US3] No-PHI fixture audit in `tests/unit/test_no_phi_fixtures.py`: scan `tests/fixtures/**` for forbidden real-PHI markers / paths; assert only synthetic content
+- [x] T024 [P] [US3] Unit test that production config path has no numeric limiar defaults (all None/TBD_calib) in `tests/unit/test_calibration_config.py`; test doubles only inside tests
 
 ### Implementation for User Story 3
 
-- [ ] T025 [US3] Implement `CalibrationLog` emitter in `src/laudo_qa/logging_calib.py` writing `{label, scores, keys_fired, suggestion, model_ids}` (JSONL under `data/` or structured stdout)
-- [ ] T026 [US3] Expand synthetic PT labeled fixtures under `tests/fixtures/reports/` (certo/revisao/errado examples) and ensure pipeline writes CalibrationLog in `src/laudo_qa/pipeline.py`
-- [ ] T027 [US3] Document TBD_calib workflow note in `docs/calibration.md` (placeholders, PT labeled calibration gate, US processing / no real PHI)
+- [x] T025 [US3] Implement `CalibrationLog` emitter in `src/laudo_qa/logging_calib.py` writing `{label, scores, keys_fired, suggestion, model_ids}` (JSONL under `data/` or structured stdout)
+- [x] T026 [US3] Expand synthetic PT labeled fixtures under `tests/fixtures/reports/` (certo/revisao/errado examples) and ensure pipeline writes CalibrationLog in `src/laudo_qa/pipeline.py`
+- [x] T027 [US3] Document TBD_calib workflow note in `docs/calibration.md` (placeholders, PT labeled calibration gate, US processing / no real PHI)
 
 **Checkpoint**: Logging + fixtures ready for later calibration; still no production hardcodes
 

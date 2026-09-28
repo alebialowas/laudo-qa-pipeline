@@ -99,6 +99,7 @@ def run_cmd(
         else:
             # Live path still blocked inside LiveOpenRouterAdapter until authorized
             adapter = LiveOpenRouterAdapter(model=model_id)
+    calib_path = Path("data") / "calibration.jsonl"
     try:
         result = run_pipeline(
             report_data,
@@ -106,6 +107,7 @@ def run_cmd(
             cfg,
             enable_correction=enable_correction,
             correction_adapter=adapter,
+            calibration_log_path=calib_path,
         )
     except PipelineError as exc:
         typer.echo(f"ERROR: {exc}", err=True)
@@ -122,6 +124,9 @@ def run_cmd(
     }
     if result.suggestion is not None:
         out["suggestion"] = result.suggestion.model_dump()
+    if result.calibration_log is not None:
+        out["calibration_log"] = result.calibration_log.model_dump(mode="json")
+        out["calibration_log_path"] = str(calib_path)
     typer.echo(json.dumps(out, ensure_ascii=False, indent=2))
 
 
